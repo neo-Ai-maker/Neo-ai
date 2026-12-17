@@ -1,0 +1,1080 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d19">
+<title>Neo AI V23.1</title>
+<style>
+:root{
+ --bg:#080d19;--panel:#111a2d;--card:#19253c;
+ --text:#f4f7ff;--muted:#91a0ba;--accent:#368cff;
+ --border:#293852;--user:#174c91;--danger:#b83b50;
+}
+[data-theme="light"]{
+ --bg:#f1f5fb;--panel:#fff;--card:#e8eef8;
+ --text:#101827;--muted:#64718a;--accent:#1768d1;
+ --border:#d5dfed;--user:#d6e8ff;--danger:#b82f46;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:system-ui,-apple-system,sans-serif;height:100dvh;overflow:hidden}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;color:var(--text);border:0}
+.app{height:100dvh;display:flex;flex-direction:column}
+header{height:65px;flex-shrink:0;display:flex;align-items:center;
+ gap:11px;padding:0 14px;background:var(--panel);
+ border-bottom:1px solid var(--border)}
+.logo{height:39px;width:39px;border-radius:14px;display:grid;
+ place-items:center;color:white;font-weight:900;font-size:20px;
+ background:linear-gradient(135deg,#42a5ff,#1749b5)}
+.brand{font-weight:850;font-size:17px}
+.subbrand{font-size:11px;color:var(--muted)}
+.spacer{flex:1}
+.icon{width:41px;height:41px;border-radius:13px;
+ background:var(--card);font-size:19px}
+main{flex:1;min-height:0;position:relative}
+.page{display:none;height:100%;min-height:0;flex-direction:column;overflow-y:auto}
+.page.active{display:flex}
+#chatPage{overflow:hidden}
+#chat{flex:1;overflow-y:auto;padding:18px 14px;
+ display:flex;flex-direction:column;gap:14px}
+.welcome{margin:auto;text-align:center;max-width:310px;color:var(--muted)}
+.welcome h2{font-size:26px;color:var(--text)}
+.star{font-size:43px;color:var(--accent)}
+.message{max-width:88%;padding:13px 15px;border-radius:17px;
+ line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.message.user{align-self:flex-end;background:var(--user);
+ border-bottom-right-radius:5px}
+.message.bot{align-self:flex-start;background:var(--panel);
+ border:1px solid var(--border);border-bottom-left-radius:5px}
+.message-tools{display:flex;justify-content:flex-end;margin-top:8px}
+.copy{background:var(--card);padding:6px 10px;border-radius:9px;
+ color:var(--muted);font-size:12px}
+.composer{padding:12px;background:var(--panel);border-top:1px solid var(--border)}
+.inputrow{display:flex;gap:9px;align-items:flex-end}
+#prompt{flex:1;min-height:47px;max-height:125px;resize:none;padding:12px;
+ border:1px solid var(--border);border-radius:14px;
+ background:var(--card);color:var(--text);outline:none}
+.primary{background:var(--accent);color:white;padding:12px 16px;
+ border-radius:13px;font-weight:750}
+.secondary{background:var(--card);padding:11px 13px;border-radius:11px}
+.danger{background:var(--danger);color:white}
+.note,.status{font-size:12px;color:var(--muted);line-height:1.5}
+.note{margin-top:8px}
+.drawer-bg{position:fixed;inset:0;background:#0009;z-index:10;display:none}
+.drawer-bg.open{display:block}
+.drawer{position:absolute;inset:0 auto 0 0;width:min(300px,86vw);
+ overflow-y:auto;padding:17px;background:var(--panel);
+ border-right:1px solid var(--border)}
+.drawerhead{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.drawerhead strong{font-size:18px}
+.drawerhead button{margin-left:auto}
+.nav{width:100%;display:flex;gap:13px;align-items:center;text-align:left;
+ padding:13px;margin:4px 0;border-radius:12px;background:transparent;color:var(--text)}
+.nav:active,.nav:hover{background:var(--card)}
+.nav span:first-child{width:23px;text-align:center}
+.navlabel{font-size:11px;color:var(--muted);padding:17px 12px 4px}
+.section-title{font-size:23px;font-weight:850;padding:20px 16px 4px}
+.section-desc{padding:0 16px 14px;color:var(--muted);font-size:13px}
+.panel{margin:10px 14px;padding:15px;border:1px solid var(--border);
+ background:var(--panel);border-radius:17px}
+.panel h3{margin:0 0 11px;font-size:16px}
+.field{width:100%;padding:12px;margin:6px 0 12px;
+ border:1px solid var(--border);background:var(--card);
+ color:var(--text);border-radius:11px;outline:none}
+textarea.field{min-height:120px;resize:vertical}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.progress{height:9px;background:var(--card);border-radius:20px;
+ overflow:hidden;margin-top:12px}
+#progressbar{height:100%;width:0;background:linear-gradient(90deg,#287cff,#4bd2ff)}
+.statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{background:var(--card);padding:12px;border-radius:12px}
+.stat strong{display:block;font-size:20px}
+.stat span{font-size:11px;color:var(--muted)}
+.pill{display:inline-flex;gap:6px;align-items:center;
+ padding:6px 9px;border-radius:20px;background:var(--card);
+ font-size:11px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:#35c987}
+.chatitem{display:flex;align-items:center;gap:8px;padding:11px;
+ background:var(--card);border-radius:12px;margin:8px 0}
+.chatname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chatitem button{padding:8px 10px;border-radius:9px;background:var(--panel);font-size:12px}
+.hidden{display:none!important}
+button:disabled{opacity:.5;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <button class="icon" onclick="openMenu()">☰</button>
+ <div class="logo">N</div>
+ <div>
+  <div class="brand" id="secretTitle">NEO AI</div>
+  <div class="subbrand">V23.1 · Supreme Learning</div>
+ </div>
+ <div class="spacer"></div>
+ <button class="icon" onclick="newChat()">＋</button>
+</header>
+
+<main>
+<section id="chatPage" class="page active">
+ <div id="chat">
+  <div class="welcome"><div class="star">✦</div>
+   <h2>Welcome to Neo</h2><p>Your personal learning assistant.</p>
+  </div>
+ </div>
+ <div class="composer">
+  <div class="inputrow">
+   <textarea id="prompt" rows="1" placeholder="Message Neo..."></textarea>
+   <button class="primary" onclick="sendMessage()">➤</button>
+  </div>
+  <div class="note"><span class="dot"></span>
+   <span id="saveStatus">Opening local memory...</span>
+  </div>
+ </div>
+</section>
+
+<section id="historyPage" class="page">
+ <div class="section-title">Chat history</div>
+ <div class="section-desc">Open or manage your saved conversations.</div>
+ <div class="panel">
+  <div class="row">
+   <button class="secondary" onclick="newChat()">＋ New chat</button>
+   <button class="secondary" onclick="document.getElementById('restoreFile').click()">↻ Restore chat</button>
+  </div>
+  <input id="restoreFile" type="file" accept=".json,application/json"
+   class="hidden" onchange="restoreBackup(event)">
+  <button class="primary" style="width:100%;margin-top:10px"
+   onclick="exportBackup()">⇩ Export full backup</button>
+ </div>
+ <div class="panel"><h3>Saved conversations</h3><div id="historyList"></div></div>
+</section>
+
+<section id="settingsPage" class="page">
+ <div class="section-title">Settings</div>
+ <div class="section-desc">Personalize Neo AI.</div>
+ <div class="panel">
+  <h3>Appearance</h3>
+  <select class="field" id="themeSelect" onchange="setTheme(this.value)">
+   <option value="dark">Dark mode</option>
+   <option value="light">Light mode</option>
+  </select>
+  <button class="secondary" onclick="toggleTheme()">Switch theme</button>
+ </div>
+ <div class="panel">
+  <h3>Neo memory storage</h3>
+  <div class="statgrid">
+   <div class="stat"><strong id="statExamples">0</strong><span>Saved examples</span></div>
+   <div class="stat"><strong id="statWords">0</strong><span>Vocabulary words</span></div>
+   <div class="stat"><strong id="statChats">0</strong><span>Saved chats</span></div>
+   <div class="stat"><strong id="statLearned">0</strong><span>Answer groups</span></div>
+  </div>
+  <p class="status" id="storageStatus"></p>
+  <button class="secondary" onclick="refreshStats()">Refresh storage</button>
+ </div>
+ <div class="panel">
+  <h3>Delete local data</h3>
+  <p class="status">Deletes chats, lessons, vocabulary and model data.</p>
+  <button class="secondary danger" onclick="clearAll()">Delete everything</button>
+ </div>
+</section>
+
+<section id="adminPage" class="page">
+ <div class="section-title">✦ Neo Learning Lab</div>
+ <div class="section-desc">Manage Neo's saved knowledge and training.</div>
+
+ <div class="panel">
+  <h3>Learning progress</h3>
+  <div class="pill"><span class="dot"></span><span id="memoryIndicator">Memory loading</span></div>
+  <div class="statgrid" style="margin-top:12px">
+   <div class="stat"><strong id="adminExamples">0</strong><span>Examples</span></div>
+   <div class="stat"><strong id="adminWords">0</strong><span>Vocabulary</span></div>
+   <div class="stat"><strong id="adminAnswers">0</strong><span>Answer groups</span></div>
+   <div class="stat"><strong id="adminProgress">0%</strong><span>Training progress</span></div>
+  </div>
+  <div class="progress"><div id="progressbar"></div></div>
+  <p class="status" id="trainStatus">Ready to learn.</p>
+ </div>
+
+ <div class="panel">
+  <h3>01 · Manual question and answer</h3>
+  <input id="manualQ" class="field" placeholder="Question">
+  <textarea id="manualA" class="field" placeholder="Answer"></textarea>
+  <button class="primary" style="width:100%" onclick="addManual()">＋ Save manual lesson</button>
+ </div>
+
+ <div class="panel">
+  <h3>02 · Neural sentence training</h3>
+  <p class="status">One pair per line: question =&gt; answer</p>
+  <textarea id="neuralData" class="field"
+   placeholder="Hello => Hello! How can I help?&#10;What is HTML? => HTML structures web pages."></textarea>
+  <div class="row">
+   <button class="secondary" onclick="saveNeuralExamples()">Save examples</button>
+   <button class="primary" onclick="startTraining()">Start training</button>
+  </div>
+  <div class="row" style="margin-top:9px">
+   <button class="secondary" onclick="pauseTraining()">Pause</button>
+   <button class="secondary" onclick="resumeTraining()">Resume</button>
+  </div>
+  <label class="status">Hidden neurons (8–8,192)</label>
+  <input id="neurons" class="field" type="number" min="8" max="8192" value="128">
+  <label class="status">Vocabulary limit (100–10,000)</label>
+  <input id="vocabLimit" class="field" type="number" min="100" max="10000" value="10000">
+  <label class="status">Training passes (1–500)</label>
+  <input id="epochs" class="field" type="number" min="1" max="500" value="30">
+  <p class="status">Sparse connections reduce memory use. Larger settings and datasets may train more slowly.</p>
+ </div>
+
+ <div class="panel">
+  <h3>03 · Word meaning training</h3>
+  <input id="wordInput" class="field" placeholder="Word">
+  <textarea id="meaningInput" class="field" placeholder="Meaning of the word"></textarea>
+  <button class="primary" style="width:100%" onclick="addWord()">＋ Save word meaning</button>
+  <p class="status" id="wordStatus"></p>
+ </div>
+
+ <div class="panel">
+  <h3>Backup and saved learning</h3>
+  <div class="row">
+   <button class="secondary" onclick="refreshStats()">Refresh</button>
+   <button class="secondary" onclick="exportBackup()">Export backup</button>
+  </div>
+  <p class="status">Neo saves lessons automatically and stores training checkpoints. Keep this page open for training to continue.</p>
+ </div>
+</section>
+</main>
+</div>
+
+<div id="drawerBg" class="drawer-bg" onclick="closeMenu()">
+ <nav class="drawer" onclick="event.stopPropagation()">
+  <div class="drawerhead"><div class="logo">N</div><strong>Neo AI Menu</strong>
+   <button class="icon" onclick="closeMenu()">✕</button>
+  </div>
+  <button class="nav" onclick="newChat()"><span>＋</span>New chat</button>
+  <button class="nav" onclick="showPage('chatPage')"><span>▣</span>Chat</button>
+  <button class="nav" onclick="showPage('historyPage')"><span>◷</span>Chat history</button>
+  <div class="navlabel">CHAT MANAGEMENT</div>
+  <button class="nav" onclick="showPage('historyPage');setTimeout(()=>document.getElementById('restoreFile').click(),100)"><span>↻</span>Restore chat</button>
+  <button class="nav" onclick="exportBackup()"><span>⇩</span>Export backup</button>
+  <div class="navlabel">PREFERENCES</div>
+  <button class="nav" onclick="showPage('settingsPage')"><span>⚙</span>Settings</button>
+  <button class="nav" onclick="toggleTheme()"><span>◐</span>Switch theme</button>
+ </nav>
+</div>
+
+<script>
+"use strict";
+
+/* NEO AI V23.1 */
+
+const $=id=>document.getElementById(id);
+const DB_NAME="NeoAI_Supreme_V23_1";
+const STORE="memory";
+const MAX_EXAMPLES=100000;
+
+let db;
+let examples=[];
+let words={};
+let chats=[];
+let model={weights:{},answers:[],vocabulary:[],neurons:128};
+let settings={neurons:128,vocabLimit:10000};
+let currentChatId=null;
+
+let training=false;
+let trainTimer=null;
+let trainQueue=[];
+let trainIndex=0;
+let trainEpoch=0;
+let totalEpochs=0;
+let titleTaps=0;
+let titleTimer=null;
+let saveChain=Promise.resolve();
+
+/* DATABASE */
+
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB_NAME,1);
+  req.onupgradeneeded=()=>{
+   if(!req.result.objectStoreNames.contains(STORE))
+    req.result.createObjectStore(STORE,{keyPath:"key"});
+  };
+  req.onsuccess=()=>{db=req.result;resolve()};
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+function putDirect(key,value){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,"readwrite");
+  tx.objectStore(STORE).put({key,value});
+  tx.oncomplete=()=>resolve();
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error);
+ });
+}
+
+function get(key){
+ return new Promise((resolve,reject)=>{
+  const req=db.transaction(STORE,"readonly").objectStore(STORE).get(key);
+  req.onsuccess=()=>resolve(req.result?req.result.value:null);
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+function save(key,value){
+ const task=saveChain.then(()=>putDirect(key,value));
+ saveChain=task.catch(()=>{});
+ return task;
+}
+
+async function clearDatabase(){
+ await saveChain;
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,"readwrite");
+  tx.objectStore(STORE).clear();
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error);
+ });
+}
+
+function setSaved(message){
+ $("saveStatus").textContent=message;
+ $("memoryIndicator").textContent=message;
+}
+
+function storageError(error){
+ setSaved("Storage error: "+error.message);
+ console.error(error);
+}
+
+/* INITIALIZATION */
+
+async function init(){
+ try{
+  await openDB();
+  examples=await get("examples")||[];
+  words=await get("words")||{};
+  chats=await get("chats")||[];
+  settings=await get("settings")||settings;
+  model=await get("model")||model;
+
+  if(!model.weights)model.weights={};
+  if(!Array.isArray(model.answers))model.answers=[];
+  if(!Array.isArray(model.vocabulary))model.vocabulary=[];
+
+  const theme=await get("theme")||"dark";
+  setTheme(theme,false);
+
+  if(chats.length)currentChatId=chats[chats.length-1].id;
+  else makeChat(false);
+
+  renderChat();
+  refreshStats();
+
+  const job=await get("trainingJob");
+  if(job&&Array.isArray(job.queue)&&job.queue.length){
+   trainQueue=job.queue;
+   trainIndex=job.index||0;
+   trainEpoch=job.epoch||0;
+   totalEpochs=job.total||1;
+   updateProgress();
+   $("trainStatus").textContent="Saved training session found. Tap Resume to continue.";
+  }
+
+  setSaved("Local memory loaded");
+ }catch(error){
+  alert("Neo storage could not be opened: "+error.message);
+ }
+}
+
+/* NAVIGATION */
+
+function openMenu(){$("drawerBg").classList.add("open")}
+function closeMenu(){$("drawerBg").classList.remove("open")}
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ closeMenu();
+ if(id==="historyPage")renderHistory();
+ if(id==="settingsPage"||id==="adminPage")refreshStats();
+}
+
+function makeId(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+}
+
+function makeChat(saveIt=true){
+ const chat={id:makeId(),title:"New chat",messages:[],updated:Date.now()};
+ chats.push(chat);
+ currentChatId=chat.id;
+ renderChat();
+ if(saveIt)save("chats",chats).then(()=>setSaved("New chat saved")).catch(storageError);
+}
+
+function newChat(){
+ makeChat(true);
+ showPage("chatPage");
+}
+
+function currentChat(){
+ return chats.find(c=>c.id===currentChatId);
+}
+
+/* HIDDEN ADMIN */
+
+$("secretTitle").addEventListener("click",()=>{
+ titleTaps++;
+ clearTimeout(titleTimer);
+ titleTimer=setTimeout(()=>titleTaps=0,1800);
+ if(titleTaps>=5){
+  titleTaps=0;
+  const password=prompt("Neo administrator access");
+  if(password==="NEO-AI-ADMIN-23")showPage("adminPage");
+  else if(password!==null)alert("Incorrect password.");
+ }
+});
+
+/* CHAT */
+
+function renderChat(){
+ const box=$("chat");
+ const chat=currentChat();
+ box.innerHTML="";
+ if(!chat||!chat.messages.length){
+  box.innerHTML='<div class="welcome"><div class="star">✦</div><h2>Welcome to Neo</h2><p>Your personal learning assistant.</p></div>';
+  return;
+ }
+ for(const message of chat.messages){
+  const bubble=document.createElement("div");
+  bubble.className="message "+(message.role==="user"?"user":"bot");
+  const content=document.createElement("div");
+  content.textContent=message.text;
+  bubble.appendChild(content);
+
+  if(message.role==="bot"){
+   const tools=document.createElement("div");
+   tools.className="message-tools";
+   const copy=document.createElement("button");
+   copy.className="copy";
+   copy.textContent="▢ Copy";
+   copy.onclick=()=>copyText(message.text);
+   tools.appendChild(copy);
+   bubble.appendChild(tools);
+  }
+  box.appendChild(bubble);
+ }
+ box.scrollTop=box.scrollHeight;
+}
+
+async function saveChats(){
+ try{
+  await save("chats",chats);
+  setSaved("Chats saved");
+ }catch(error){storageError(error)}
+}
+
+async function sendMessage(){
+ const input=$("prompt");
+ const text=input.value.trim();
+ if(!text)return;
+
+ if(!currentChat())makeChat(false);
+ const chat=currentChat();
+
+ chat.messages.push({role:"user",text});
+ if(chat.messages.length===1)chat.title=text.slice(0,38);
+ chat.updated=Date.now();
+
+ input.value="";
+ renderChat();
+ await saveChats();
+
+ const answer=answerQuestion(text);
+ chat.messages.push({role:"bot",text:answer});
+ chat.updated=Date.now();
+
+ renderChat();
+ await saveChats();
+}
+
+$("prompt").addEventListener("keydown",event=>{
+ if(event.key==="Enter"&&!event.shiftKey){
+  event.preventDefault();
+  sendMessage();
+ }
+});
+
+/* TEXT AND VOCABULARY */
+
+function tokens(text){
+ return text.toLowerCase().normalize("NFKD")
+  .replace(/[\u0300-\u036f]/g,"")
+  .replace(/[^a-z0-9\s'-]/g," ")
+  .split(/\s+/).filter(Boolean);
+}
+
+function hash(text){
+ let h=2166136261;
+ for(let i=0;i<text.length;i++){
+  h^=text.charCodeAt(i);
+  h=Math.imul(h,16777619);
+ }
+ return h>>>0;
+}
+
+function similarity(a,b){
+ const aa=new Set(tokens(a)),bb=new Set(tokens(b));
+ if(!aa.size||!bb.size)return 0;
+ let common=0;
+ for(const word of aa)if(bb.has(word))common++;
+ return common/(aa.size+bb.size-common);
+}
+
+function rebuildVocabulary(){
+ const limit=Math.min(10000,Math.max(100,Number(settings.vocabLimit)||10000));
+ const counts=new Map();
+
+ for(const example of examples){
+  for(const word of tokens(example.question)){
+   counts.set(word,(counts.get(word)||0)+1);
+  }
+ }
+ model.vocabulary=[...counts.entries()]
+  .sort((a,b)=>b[1]-a[1])
+  .slice(0,limit)
+  .map(entry=>entry[0]);
+}
+
+function activeNeurons(text){
+ const n=Math.min(8192,Math.max(8,Number(settings.neurons)||128));
+ const vocabulary=new Set(model.vocabulary);
+ const result=new Set();
+
+ for(const word of tokens(text)){
+  if(model.vocabulary.length&&!vocabulary.has(word))continue;
+  const h=hash(word);
+  for(let j=0;j<8;j++){
+   const neuron=((h+j*2654435761)>>>0)%n;
+   result.add(neuron);
+  }
+ }
+ return [...result];
+}
+
+/* MANUAL TRAINING */
+
+function addExample(question,answer){
+ const duplicate=examples.some(item=>
+  item.question.toLowerCase()===question.toLowerCase()&&item.answer===answer
+ );
+ if(!duplicate&&examples.length<MAX_EXAMPLES)
+  examples.push({question,answer});
+}
+
+async function addManual(){
+ const question=$("manualQ").value.trim();
+ const answer=$("manualA").value.trim();
+ if(!question||!answer){
+  alert("Enter both a question and an answer.");
+  return;
+ }
+ const before=examples.length;
+ addExample(question,answer);
+ if(examples.length===before){
+  alert("This example already exists or the example limit was reached.");
+  return;
+ }
+ try{
+  await save("examples",examples);
+  $("manualQ").value="";
+  $("manualA").value="";
+  setSaved("Manual lesson saved");
+  refreshStats();
+ }catch(error){storageError(error)}
+}
+
+/* SENTENCE TRAINING */
+
+async function saveNeuralExamples(){
+ const lines=$("neuralData").value.split(/\r?\n/);
+ let added=0;
+
+ for(const line of lines){
+  const index=line.indexOf("=>");
+  if(index<1)continue;
+  const question=line.slice(0,index).trim();
+  const answer=line.slice(index+2).trim();
+  if(!question||!answer)continue;
+  const before=examples.length;
+  addExample(question,answer);
+  if(examples.length>before)added++;
+ }
+
+ try{
+  await save("examples",examples);
+  $("trainStatus").textContent=added+" new examples saved.";
+  setSaved("Sentence examples saved");
+  refreshStats();
+ }catch(error){storageError(error)}
+}
+
+/* WORD MEANINGS */
+
+async function addWord(){
+ const word=$("wordInput").value.trim().toLowerCase();
+ const meaning=$("meaningInput").value.trim();
+ if(!word||!meaning){
+  alert("Enter a word and its meaning.");
+  return;
+ }
+
+ const limit=Math.min(10000,Math.max(100,Number($("vocabLimit").value)||10000));
+ if(!Object.prototype.hasOwnProperty.call(words,word)&&Object.keys(words).length>=limit){
+  alert("Vocabulary limit reached. Increase the limit to add more words.");
+  return;
+ }
+
+ words[word]=meaning;
+ try{
+  await save("words",words);
+  $("wordInput").value="";
+  $("meaningInput").value="";
+  $("wordStatus").textContent="Saved meaning for "+word+".";
+  setSaved("Word meaning saved");
+  refreshStats();
+ }catch(error){storageError(error)}
+}
+
+/* SPARSE NEURAL-STYLE MODEL */
+
+function ensureAnswer(answer){
+ if(!model.answers.includes(answer))model.answers.push(answer);
+ if(!model.weights[answer])model.weights[answer]={};
+}
+
+function trainSample(sample){
+ ensureAnswer(sample.answer);
+ const active=activeNeurons(sample.question);
+ const target=model.weights[sample.answer];
+
+ for(const neuron of active){
+  const key=String(neuron);
+  target[key]=(target[key]||0)+0.08;
+ }
+
+ for(const other of model.answers){
+  if(other===sample.answer)continue;
+  const weights=model.weights[other]||(model.weights[other]={});
+  for(const neuron of active){
+   const key=String(neuron);
+   if(weights[key])weights[key]=Math.max(0,weights[key]-0.012);
+  }
+ }
+}
+
+function predict(text){
+ if(!model.answers.length)return null;
+ const active=activeNeurons(text);
+ let best=null,bestScore=-1,second=0;
+
+ for(const answer of model.answers){
+  const weights=model.weights[answer]||{};
+  let score=0;
+  for(const neuron of active)score+=weights[String(neuron)]||0;
+  score/=Math.max(1,active.length);
+
+  if(score>bestScore){
+   second=Math.max(0,bestScore);
+   bestScore=score;
+   best=answer;
+  }else if(score>second){
+   second=score;
+  }
+ }
+
+ if(!best||bestScore<=0)return null;
+ const confidence=bestScore/(bestScore+second+0.08);
+ return {answer:best,score:confidence};
+}
+
+function answerQuestion(question){
+ const q=question.trim().toLowerCase();
+ const wordQuery=q
+  .replace(/^(what does|what is the meaning of|define)\s+/,"")
+  .replace(/[?.!]+$/,"").trim();
+
+ if(Object.prototype.hasOwnProperty.call(words,wordQuery))
+  return words[wordQuery];
+
+ let best=null,bestScore=0;
+ for(const example of examples){
+  if(example.question.toLowerCase()===q)return example.answer;
+  const score=similarity(q,example.question);
+  if(score>bestScore){
+   bestScore=score;
+   best=example;
+  }
+ }
+
+ const prediction=predict(question);
+ if(prediction&&prediction.score>=0.42)return prediction.answer;
+ if(best&&bestScore>=0.35)return best.answer;
+
+ return "I haven't learned that yet. You can teach me in the Neo Learning Lab!";
+}
+
+/* TRAINING AND RESUMABLE CHECKPOINTS */
+
+async function startTraining(){
+ if(training)return;
+ if(!examples.length){
+  alert("Save some sentence examples first.");
+  return;
+ }
+
+ settings.neurons=Math.min(8192,Math.max(8,Number($("neurons").value)||128));
+ settings.vocabLimit=Math.min(10000,Math.max(100,Number($("vocabLimit").value)||10000));
+ totalEpochs=Math.min(500,Math.max(1,Number($("epochs").value)||30));
+
+ rebuildVocabulary();
+ trainQueue=examples.map(item=>({
+  question:item.question,
+  answer:item.answer
+ }));
+ trainIndex=0;
+ trainEpoch=0;
+
+ model.neurons=settings.neurons;
+ await save("settings",settings);
+ await save("model",model);
+
+ training=true;
+ $("trainStatus").textContent="Training started.";
+ await checkpoint();
+ trainChunk();
+}
+
+async function checkpoint(){
+ await save("model",model);
+ await save("trainingJob",{
+  queue:trainQueue,
+  index:trainIndex,
+  epoch:trainEpoch,
+  total:totalEpochs
+ });
+ setSaved("Training checkpoint saved");
+}
+
+function updateProgress(){
+ const percent=totalEpochs
+  ?Math.floor(trainEpoch/totalEpochs*100):0;
+ $("progressbar").style.width=percent+"%";
+ $("adminProgress").textContent=percent+"%";
+ $("trainStatus").textContent=
+  "Training pass "+trainEpoch+" / "+totalEpochs+
+  " · Example "+trainIndex+" / "+trainQueue.length;
+}
+
+async function trainChunk(){
+ if(!training)return;
+
+ try{
+  const end=Math.min(trainIndex+10,trainQueue.length);
+  while(training&&trainIndex<end){
+   trainSample(trainQueue[trainIndex]);
+   trainIndex++;
+  }
+
+  if(trainIndex>=trainQueue.length){
+   trainEpoch++;
+   trainIndex=0;
+  }
+
+  updateProgress();
+  await checkpoint();
+
+  if(!training)return;
+
+  if(trainEpoch>=totalEpochs){
+   training=false;
+   await save("trainingJob",null);
+   $("progressbar").style.width="100%";
+   $("adminProgress").textContent="100%";
+   $("trainStatus").textContent="Training complete. Model saved!";
+   refreshStats();
+   return;
+  }
+
+  trainTimer=setTimeout(trainChunk,30);
+ }catch(error){
+  training=false;
+  clearTimeout(trainTimer);
+  $("trainStatus").textContent="Training stopped because saving failed: "+error.message;
+  storageError(error);
+ }
+}
+
+function pauseTraining(){
+ if(!training)return;
+ training=false;
+ clearTimeout(trainTimer);
+ checkpoint().then(()=>{
+  $("trainStatus").textContent="Paused. Progress saved; tap Resume to continue.";
+ }).catch(storageError);
+}
+
+function resumeTraining(){
+ if(training)return;
+ if(!trainQueue.length){
+  alert("No unfinished training session was found.");
+  return;
+ }
+ if(trainEpoch>=totalEpochs){
+  alert("This training session is already complete.");
+  return;
+ }
+ training=true;
+ $("trainStatus").textContent="Resuming training...";
+ trainChunk();
+}
+
+/* HISTORY */
+
+function renderHistory(){
+ const list=$("historyList");
+ list.innerHTML="";
+ if(!chats.length){
+  list.textContent="No saved conversations.";
+  return;
+ }
+
+ [...chats].reverse().forEach(chat=>{
+  const row=document.createElement("div");
+  row.className="chatitem";
+
+  const name=document.createElement("div");
+  name.className="chatname";
+  name.textContent=chat.title||"New chat";
+
+  const open=document.createElement("button");
+  open.textContent="Open";
+  open.onclick=()=>{
+   currentChatId=chat.id;
+   renderChat();
+   showPage("chatPage");
+  };
+
+  const del=document.createElement("button");
+  del.textContent="Delete";
+  del.onclick=async()=>{
+   if(!confirm("Delete this conversation?"))return;
+   chats=chats.filter(item=>item.id!==chat.id);
+   if(currentChatId===chat.id){
+    if(chats.length)currentChatId=chats[chats.length-1].id;
+    else makeChat(false);
+   }
+   await saveChats();
+   renderHistory();
+  };
+
+  row.append(name,open,del);
+  list.appendChild(row);
+ });
+}
+
+/* BACKUP AND RESTORE */
+
+async function exportBackup(){
+ try{
+  const backup={
+   app:"Neo AI",
+   version:23.1,
+   created:new Date().toISOString(),
+   examples,words,chats,model,settings,
+   trainingJob:await get("trainingJob"),
+   theme:await get("theme")||"dark"
+  };
+
+  const blob=new Blob([JSON.stringify(backup)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="Neo-AI-V23-Backup.json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+ }catch(error){
+  alert("Backup failed: "+error.message);
+ }
+}
+
+async function restoreBackup(event){
+ const file=event.target.files&&event.target.files[0];
+ if(!file)return;
+
+ try{
+  if(file.size>50*1024*1024)throw new Error("Backup is larger than 50 MB.");
+  const data=JSON.parse(await file.text());
+
+  if(!data||!Array.isArray(data.examples)||!Array.isArray(data.chats)||
+     !data.words||typeof data.words!=="object"||Array.isArray(data.words)){
+   throw new Error("This is not a valid Neo backup.");
+  }
+
+  if(!confirm("Replace Neo's current data with this backup?"))return;
+
+  training=false;
+  clearTimeout(trainTimer);
+
+  examples=data.examples.filter(x=>
+   x&&typeof x.question==="string"&&typeof x.answer==="string"
+  ).slice(0,MAX_EXAMPLES);
+
+  words=data.words;
+  chats=data.chats.filter(c=>
+   c&&typeof c.id==="string"&&Array.isArray(c.messages)
+  );
+
+  model=data.model&&typeof data.model==="object"
+   ?data.model:{weights:{},answers:[],vocabulary:[],neurons:128};
+
+  if(!model.weights)model.weights={};
+  if(!Array.isArray(model.answers))model.answers=[];
+  if(!Array.isArray(model.vocabulary))model.vocabulary=[];
+
+  settings=data.settings||settings;
+
+  await save("examples",examples);
+  await save("words",words);
+  await save("chats",chats);
+  await save("model",model);
+  await save("settings",settings);
+  await save("trainingJob",data.trainingJob||null);
+  await setTheme(data.theme||"dark");
+
+  currentChatId=chats.length?chats[chats.length-1].id:null;
+  if(!currentChatId)makeChat(false);
+
+  renderChat();
+  renderHistory();
+  refreshStats();
+  alert("Backup restored successfully.");
+ }catch(error){
+  alert("Restore failed: "+error.message);
+ }finally{
+  event.target.value="";
+ }
+}
+
+/* THEMES */
+
+async function setTheme(theme,saveIt=true){
+ const value=theme==="light"?"light":"dark";
+ document.documentElement.dataset.theme=value;
+ $("themeSelect").value=value;
+ if(saveIt&&db)await save("theme",value);
+}
+
+function toggleTheme(){
+ setTheme(document.documentElement.dataset.theme==="light"?"dark":"light");
+ closeMenu();
+}
+
+/* STATUS */
+
+function refreshStats(){
+ const vocabCount=Object.keys(words).length;
+ const answerCount=model.answers.length;
+
+ $("statExamples").textContent=examples.length;
+ $("statWords").textContent=vocabCount;
+ $("statChats").textContent=chats.length;
+ $("statLearned").textContent=answerCount;
+
+ $("adminExamples").textContent=examples.length;
+ $("adminWords").textContent=vocabCount;
+ $("adminAnswers").textContent=answerCount;
+
+ $("storageStatus").textContent=
+  "Data is stored in this browser's IndexedDB. Export backups regularly.";
+}
+
+/* CLEAR EVERYTHING */
+
+async function clearAll(){
+ if(!confirm("Permanently delete all Neo chats, examples, vocabulary, model and training progress?"))return;
+
+ training=false;
+ clearTimeout(trainTimer);
+ trainQueue=[];
+ trainIndex=0;
+ trainEpoch=0;
+ totalEpochs=0;
+
+ try{
+  await clearDatabase();
+
+  examples=[];
+  words={};
+  chats=[];
+  model={weights:{},answers:[],vocabulary:[],neurons:128};
+  settings={neurons:128,vocabLimit:10000};
+
+  await save("examples",examples);
+  await save("words",words);
+  await save("chats",chats);
+  await save("model",model);
+  await save("settings",settings);
+  await save("trainingJob",null);
+
+  makeChat(false);
+  await save("chats",chats);
+
+  $("progressbar").style.width="0%";
+  $("adminProgress").textContent="0%";
+  $("trainStatus").textContent="Ready to learn.";
+  setSaved("All local memory cleared");
+  refreshStats();
+  renderChat();
+
+  alert("Neo's local memory has been cleared.");
+ }catch(error){
+  storageError(error);
+  alert("Could not clear all data: "+error.message);
+ }
+}
+
+/* COPY */
+
+async function copyText(text){
+ try{
+  if(navigator.clipboard&&window.isSecureContext){
+   await navigator.clipboard.writeText(text);
+  }else{
+   const area=document.createElement("textarea");
+   area.value=text;
+   document.body.appendChild(area);
+   area.select();
+   const success=document.execCommand("copy");
+   area.remove();
+   if(!success)throw new Error("Copy unavailable");
+  }
+  setSaved("Copied to clipboard");
+ }catch(error){
+  alert("Copy was unavailable. Please select and copy the text manually.");
+ }
+}
+
+/* START */
+
+init();
+</script>
+</body>
+</html>
