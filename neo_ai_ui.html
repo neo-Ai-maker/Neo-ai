@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Neo AI</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#090e1b;--panel:#10182a;--panel2:#151f34;--surface:#19243a;
+  --text:#eef3ff;--muted:#91a0ba;--line:rgba(165,184,220,.13);
+  --accent:#6d8cff;--accent2:#8b72ff;--user:#26385f;
+  --shadow:0 18px 55px rgba(0,0,0,.24);
+}
+body.light{
+  color-scheme:light;
+  --bg:#f4f6fb;--panel:#fff;--panel2:#f5f7fc;--surface:#edf1fa;
+  --text:#172039;--muted:#68748d;--line:rgba(45,62,100,.13);
+  --accent:#4268e8;--accent2:#7657e8;--user:#e8edff;
+  --shadow:0 18px 55px rgba(36,50,90,.09);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+button,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100dvh;overflow:hidden}
+.sidebar{width:270px;flex:0 0 270px;background:var(--panel);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:16px;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 6px 12px}
+.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(140deg,var(--accent),var(--accent2));display:grid;place-items:center;color:white;font-weight:800;font-size:19px;box-shadow:0 7px 22px #526fff44}
+.brand-name{font-weight:750;letter-spacing:.2px;font-size:17px}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.new-chat{border:0;border-radius:12px;padding:12px 13px;color:white;background:linear-gradient(110deg,var(--accent),var(--accent2));font-weight:650;text-align:left;box-shadow:0 8px 22px #526fff2a}
+.new-chat span{font-size:19px;vertical-align:-1px;margin-right:8px}
+.section-label{font-size:10px;letter-spacing:1.3px;font-weight:750;color:var(--muted);padding:5px 8px}
+.history{display:flex;flex-direction:column;gap:5px;overflow:auto;flex:1}
+.history-item{border:1px solid transparent;background:transparent;color:var(--muted);border-radius:10px;padding:10px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.history-item.active,.history-item:hover{background:var(--panel2);border-color:var(--line);color:var(--text)}
+.side-bottom{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.side-action{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 11px;text-align:left;font-size:12px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100dvh}
+.topbar{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:var(--bg)}
+.top-left{display:flex;align-items:center;gap:12px}
+.mobile-menu{display:none}
+.top-title{font-weight:700;font-size:14px}
+.status{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px;margin-top:3px}
+.dot{width:7px;height:7px;border-radius:50%;background:#e3ad48;display:inline-block}
+.top-actions{display:flex;gap:8px}
+.icon-btn{width:37px;height:37px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);display:grid;place-items:center;font-size:16px}
+.content{width:min(850px,100%);margin:0 auto;flex:1;display:flex;flex-direction:column;padding:34px 26px 18px}
+.welcome{margin:auto auto 30px;text-align:center;max-width:560px}
+.hero-logo{width:64px;height:64px;border-radius:21px;margin:0 auto 18px;background:linear-gradient(145deg,var(--accent),var(--accent2));display:grid;place-items:center;color:white;font-size:29px;font-weight:850;box-shadow:0 12px 35px #526fff3d}
+h1{font-size:clamp(27px,5vw,38px);letter-spacing:-1.1px;margin:0 0 10px}
+.gradient{background:linear-gradient(100deg,#83a0ff,#ae8aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome p{color:var(--muted);font-size:14px;line-height:1.65;margin:0 auto;max-width:440px}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:25px}
+.suggestion{border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);padding:13px;text-align:left;font-size:12px;line-height:1.45}
+.suggestion strong{display:block;font-size:12px;margin-bottom:4px}
+.suggestion span{color:var(--muted)}
+.messages{display:flex;flex-direction:column;gap:18px;padding-bottom:20px}
+.message{display:flex;gap:11px;align-items:flex-start;max-width:92%}
+.message.user{align-self:flex-end;flex-direction:row-reverse}
+.avatar{width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:linear-gradient(140deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+.user .avatar{background:var(--user);color:var(--text)}
+.bubble{background:var(--panel);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:11px 14px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.user .bubble{background:var(--user);border-radius:14px 4px 14px 14px}
+.notice{font-size:11px;color:var(--muted);text-align:center;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:8px auto 0;max-width:560px;line-height:1.5}
+.composer-wrap{padding:12px 22px calc(17px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 22%)}
+.composer{width:min(800px,100%);margin:0 auto;border:1px solid var(--line);background:var(--panel);border-radius:17px;padding:10px 11px 8px;box-shadow:var(--shadow)}
+.composer textarea{width:100%;resize:none;max-height:140px;min-height:42px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px;line-height:1.5;padding:8px}
+.composer textarea::placeholder{color:var(--muted)}
+.composer-bottom{display:flex;justify-content:space-between;align-items:center;padding:3px 2px 0}
+.hint{font-size:10px;color:var(--muted)}
+.send{border:0;border-radius:10px;background:linear-gradient(120deg,var(--accent),var(--accent2));color:white;width:36px;height:36px;font-size:17px;font-weight:700}
+.send:disabled{opacity:.4;cursor:not-allowed}
+.footer-note{text-align:center;color:var(--muted);font-size:10px;margin:9px 0 0}
+.overlay{display:none}
+@media(max-width:700px){
+ .sidebar{position:fixed;inset:0 auto 0 0;width:min(290px,84vw);transform:translateX(-105%);transition:transform .22s ease;box-shadow:var(--shadow)}
+ .sidebar.open{transform:translateX(0)}
+ .overlay.show{display:block;position:fixed;inset:0;background:#0008;z-index:4}
+ .mobile-menu{display:grid}
+ .topbar{height:60px;padding:0 13px}
+ .content{padding:25px 16px 10px}
+ .composer-wrap{padding:10px 12px calc(13px + env(safe-area-inset-bottom))}
+ .suggestions{gap:8px}
+ .suggestion{padding:11px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="logo">N</div><div><div class="brand-name">Neo AI</div><div class="brand-sub">Your AI workspace</div></div></div>
+    <button class="new-chat" id="newChat"><span>＋</span>New chat</button>
+    <div class="section-label">YOUR CHATS</div>
+    <div class="history" id="history"></div>
+    <div class="side-bottom">
+      <button class="side-action" id="themeSide">◐ &nbsp; Switch appearance</button>
+      <button class="side-action" id="clearChats">⌫ &nbsp; Clear chat history</button>
+    </div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="icon-btn mobile-menu" id="menuBtn" aria-label="Open menu">☰</button>
+        <div><div class="top-title">Neo AI <span style="color:var(--muted);font-weight:400">/ Chat</span></div><div class="status"><i class="dot"></i><span id="connectionStatus">UI preview · AI not connected</span></div></div>
+      </div>
+      <div class="top-actions"><button class="icon-btn" id="themeTop" aria-label="Toggle theme">☼</button></div>
+    </header>
+    <section class="content">
+      <div class="welcome" id="welcome">
+        <div class="hero-logo">N</div>
+        <h1>Meet <span class="gradient">Neo AI</span></h1>
+        <p>A workspace for your ideas, questions, and discoveries. Neo's chat interface is ready for its brain connection.</p>
+        <div class="suggestions">
+          <button class="suggestion" data-prompt="Explain how a transformer neural network works."><strong>🧠 Learn something</strong><span>Explain how transformers work</span></button>
+          <button class="suggestion" data-prompt="Help me plan a small coding project."><strong>⌘ Build a project</strong><span>Plan a coding project</span></button>
+          <button class="suggestion" data-prompt="Give me an interesting science fact."><strong>✦ Explore an idea</strong><span>Discover a science fact</span></button>
+          <button class="suggestion" data-prompt="Help me understand a difficult topic step by step."><strong>📚 Study with me</strong><span>Break down a hard topic</span></button>
+        </div>
+      </div>
+      <div class="messages" id="messages"></div>
+      <div class="notice" id="previewNotice">This is the interface preview. Messages are saved in this browser, but Neo's Python model is not connected yet.</div>
+    </section>
+    <div class="composer-wrap">
+      <div class="composer">
+        <textarea id="prompt" rows="1" placeholder="Message Neo AI..." aria-label="Message Neo AI"></textarea>
+        <div class="composer-bottom"><span class="hint">Enter to send · Shift + Enter for a new line</span><button class="send" id="send" aria-label="Send message" disabled>↑</button></div>
+      </div>
+      <div class="footer-note">Neo AI can make mistakes. Check important information.</div>
+    </div>
+  </main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const KEY = "neo_ai_ui_chats_v1";
+let chats = [];
+let activeId = null;
+try { chats = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e) { chats = []; }
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(chats));}catch(e){} }
+function current(){ return chats.find(c=>c.id===activeId); }
+function makeId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function newChat(){
+  const c={id:makeId(),title:"New chat",messages:[]};
+  chats.unshift(c); activeId=c.id; save(); render();
+  closeMenu(); $("prompt").focus();
+}
+function selectChat(id){activeId=id;render();closeMenu();}
+function renderHistory(){
+  const host=$("history");host.innerHTML="";
+  chats.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="history-item"+(c.id===activeId?" active":"");
+    b.textContent="▢  "+c.title;b.title=c.title;b.onclick=()=>selectChat(c.id);host.appendChild(b);
+  });
+}
+function renderMessages(){
+  const c=current(), host=$("messages");host.innerHTML="";
+  const has=!!(c&&c.messages.length);
+  $("welcome").style.display=has?"none":"block";
+  $("previewNotice").style.display=has?"block":"block";
+  if(!c)return;
+  c.messages.forEach(m=>{
+    const row=document.createElement("div");row.className="message "+(m.role==="user"?"user":"");
+    const av=document.createElement("div");av.className="avatar";av.textContent=m.role==="user"?"Y":"N";
+    const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=m.text;
+    row.append(av,bubble);host.appendChild(row);
+  });
+  host.scrollTop=host.scrollHeight;
+}
+function render(){renderHistory();renderMessages();}
+function sendMessage(){
+  const field=$("prompt"),text=field.value.trim();if(!text)return;
+  if(!activeId){const c={id:makeId(),title:text.slice(0,30),messages:[]};chats.unshift(c);activeId=c.id;}
+  const c=current();c.messages.push({role:"user",text});
+  if(c.messages.length===1)c.title=text.length>30?text.slice(0,30)+"…":text;
+  field.value="";resizeField();$("send").disabled=true;save();render();
+  closeMenu();
+}
+function resizeField(){const f=$("prompt");f.style.height="auto";f.style.height=Math.min(f.scrollHeight,140)+"px";}
+function toggleTheme(){document.body.classList.toggle("light");localStorage.setItem("neo_theme",document.body.classList.contains("light")?"light":"dark");}
+function closeMenu(){$("sidebar").classList.remove("open");$("overlay").classList.remove("show");}
+$("newChat").onclick=newChat;
+$("send").onclick=sendMessage;
+$("prompt").addEventListener("input",()=>{$("send").disabled=!$("prompt").value.trim();resizeField();});
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
+$("themeTop").onclick=toggleTheme;$("themeSide").onclick=toggleTheme;
+$("menuBtn").onclick=()=>{$("sidebar").classList.add("open");$("overlay").classList.add("show");};
+$("overlay").onclick=closeMenu;
+$("clearChats").onclick=()=>{if(confirm("Clear all saved Neo AI chats from this browser?")){chats=[];activeId=null;save();render();}};
+document.querySelectorAll(".suggestion").forEach(b=>b.onclick=()=>{$("prompt").value=b.dataset.prompt;$("send").disabled=false;resizeField();$("prompt").focus();});
+if(localStorage.getItem("neo_theme")==="light")document.body.classList.add("light");
+if(chats.length)activeId=chats[0].id;
+render();
+</script>
+</body>
+</html>
